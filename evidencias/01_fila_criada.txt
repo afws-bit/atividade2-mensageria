@@ -1,0 +1,24 @@
+== create-queue
+{
+    "QueueUrl": "http://localhost:9324/000000000000/guias"
+}
+== list-queues
+{
+    "QueueUrls": [
+        "http://localhost:9324/000000000000/guias"
+    ]
+}
+== atributos
+{
+    "Attributes": {
+        "ApproximateNumberOfMessagesDelayed": "0",
+        "VisibilityTimeout": "15",
+        "ApproximateNumberOfMessagesNotVisible": "0",
+        "LastModifiedTimestamp": "1796006883",
+        "QueueArn": "arn:aws:sqs:elasticmq:000000000000:guias",
+        "CreatedTimestamp": "1796006883",
+        "ApproximateNumberOfMessages": "0",
+        "ReceiveMessageWaitTimeSeconds": "0",
+        "DelaySeconds": "0"
+    }
+}

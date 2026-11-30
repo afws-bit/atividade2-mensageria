@@ -1,0 +1,4 @@
+== evidencias/03_consumidor_A.txt: 10 guias
+G-R-001 G-R-003 G-R-005 G-R-007 G-R-009 G-R-011 G-R-013 G-R-015 G-R-017 G-R-019 
+== evidencias/03_consumidor_B.txt: 10 guias
+G-R-002 G-R-004 G-R-006 G-R-008 G-R-010 G-R-012 G-R-014 G-R-016 G-R-018 G-R-020 

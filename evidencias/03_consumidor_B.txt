@@ -1,0 +1,12 @@
+23:50:27 consumidor PID 6974 aguardando mensagens...
+23:50:31 6974 guia G-R-002 H-Recife
+23:50:31 6974 guia G-R-004 H-Recife
+23:50:31 6974 guia G-R-006 H-Recife
+23:50:31 6974 guia G-R-008 H-Recife
+23:50:31 6974 guia G-R-010 H-Recife
+23:50:31 6974 guia G-R-012 H-Recife
+23:50:31 6974 guia G-R-014 H-Recife
+23:50:31 6974 guia G-R-016 H-Recife
+23:50:31 6974 guia G-R-018 H-Recife
+23:50:31 6974 guia G-R-020 H-Recife
+23:50:46 6974 falhou; volta para a fila: mensagem sem requisicaoId {'ApproximateReceiveCount': '2'}
