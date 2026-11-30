@@ -1,7 +1,7 @@
 # Rota Vital — Mensageria com fila compatível com SQS
 
 Atividade individual 2 (Mensageria) · Infraestrutura de Software · ADS · CESAR School · 2026.2
-Aluno(a): **SEU NOME** · Vídeo: **LINK DO VÍDEO**
+Aluno(a): Augusto Freitas · Vídeo: [LINK DO VÍDEO]
 
 Um **produtor** publica 20 requisições do Rota Vital e 1 inválida na fila `guias`. **Consumidores** retiram, geram a guia de transporte e só então confirmam (apagam) a mensagem.
 
