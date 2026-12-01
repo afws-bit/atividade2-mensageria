@@ -91,4 +91,4 @@ Declaração conforme PO-CESAR-021.
 
 - **Ferramenta:** Claude (Anthropic).
 - **Finalidade:** montar os scripts de apoio (criação da fila, coleta de evidências, DLQ) e o esqueleto deste README. O produtor e o consumidor seguem o código do enunciado.
-- **Como validei:** rodei tudo no meu computador, conferi os logs e prints em `evidencias/` e escrevi as respostas com minhas palavras. _(ajuste conforme o que você realmente fez)_
+- **Como validei:** rodei tudo no meu computador, conferi os logs e prints em `evidencias/` e escrevi as respostas com minhas palavras.
