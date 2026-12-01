@@ -53,11 +53,11 @@ Opcional: `bash scripts/dlq.sh` configura a DLQ e mostra a inválida indo para `
 
 | Experimento | Resultado |
 |---|---|
-| 1 consumidor: guias geradas | __ de 20 |
-| 1 consumidor: reentregas da inválida | horários __, __, __ · ApproximateReceiveCount __, __, __ |
-| 2 consumidores: divisão | PID ____ → __ guias · PID ____ → __ guias |
-| 2 consumidores: ordem mantida? | ______ |
-| DLQ (opcional) | inválida foi para `guias-dlq` após __ recebimentos |
+| 1 consumidor: guias geradas | 20 de 20 (G-R-001 a G-R-020) |
+| 1 consumidor: reentregas da inválida | horários 23:49:32, 23:49:47, 23:50:02, 23:50:17 (a cada 15 s) · ApproximateReceiveCount 1, 2, 3, 4 |
+| 2 consumidores: divisão | PID 6973 → 10 guias (ímpares) · PID 6974 → 10 guias (pares) |
+| 2 consumidores: ordem mantida? | Não há ordem única: cada consumidor processou as suas em sequência, mas os dois rodaram em paralelo. A inválida também alternou entre eles (A recebeu na 1ª e 3ª vez, B na 2ª). |
+
 
 ## Perguntas
 
