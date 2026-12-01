@@ -63,23 +63,46 @@ Opcional: `bash scripts/dlq.sh` configura a DLQ e mostra a inválida indo para `
 
 ### 1. Por que o consumidor só apaga a mensagem depois de processar? O que aconteceria se apagasse antes?
 
-_Responder com suas palavras._
+Apagar a mensagem é a forma de o consumidor confirmar para a fila que terminou o trabalho. Se ele apaga só depois de processar, qualquer falha no meio do caminho (erro no código, processo derrubado, máquina desligada) faz a mensagem continuar na fila, e ela volta a ser entregue depois do visibility timeout. Assim nenhum pedido se perde.
+
+Se apagasse antes de processar e o processamento falhasse, a mensagem já teria saído da fila e o pedido sumiria sem ninguém perceber. No Rota Vital, isso seria uma requisição de bolsa de sangue sem guia de transporte emitida.
 
 ### 2. Com dois consumidores, como as mensagens se dividiram? A ordem foi mantida? O que a documentação do SQS diz sobre ordem nas filas padrão?
 
-_Responder com suas palavras, usando os números da tabela acima._
+As 20 mensagens válidas se dividiram igualmente: o consumidor A processou 10 (R-001, R-003, ..., R-019, as ímpares) e o consumidor B processou as outras 10 (R-002, R-004, ..., R-020, as pares). Nenhuma guia foi gerada duas vezes, porque enquanto uma mensagem está com um consumidor ela fica invisível para o outro.
+
+A ordem não foi mantida de forma global: cada consumidor viu as suas em sequência, mas como os dois processam ao mesmo tempo, não existe mais uma ordem única. A documentação do SQS diz que a fila padrão faz "best-effort ordering", ou seja, tenta entregar na ordem de envio, mas não garante. Quando a ordem importa, é preciso usar uma fila FIFO.
 
 ### 3. A fila padrão garante entrega pelo menos uma vez, e a mesma mensagem pode chegar duas vezes. O que isso exige do consumidor? Como vocês o tornariam idempotente?
 
-_Responder com suas palavras._
+Exige que o consumidor seja idempotente: processar a mesma mensagem duas vezes tem que dar o mesmo resultado que processar uma vez só. Sem isso, um pedido duplicado poderia gerar duas guias de transporte para a mesma requisição.
+
+Eu usaria o requisicaoId como chave única. Antes de emitir a guia, o consumidor verifica se já existe uma guia para aquele requisicaoId (por exemplo, numa tabela de banco com chave única ou com um insert condicional). Se já existir, ele não emite de novo, só apaga a mensagem da fila. Se não existir, emite a guia e registra o id.
 
 ### 4. Expliquem o visibility timeout com o que viram na mensagem inválida. Para que serve uma DLQ?
 
-_Responder com suas palavras._
+Quando um consumidor recebe uma mensagem, ela não sai da fila, só fica invisível para os outros consumidores durante o visibility timeout, que na minha fila era de 15 segundos. Se o consumidor não apagar a mensagem nesse tempo, a fila entende que ele falhou e a torna visível de novo.
+
+Foi exatamente o que aconteceu com a mensagem inválida: o consumidor dava erro por falta do requisicaoId e não apagava. Ela voltou às 23:49:32, 23:49:47, 23:50:02 e 23:50:17, sempre com 15 segundos de diferença, e o ApproximateReceiveCount subiu de 1 para 4.
+
+O problema é que uma mensagem com erro permanente voltaria para sempre, gastando processamento. A DLQ (dead-letter queue, fila de mensagens mortas) resolve isso: depois de um número máximo de tentativas (maxReceiveCount, por exemplo 3), a mensagem é movida para essa fila separada, onde pode ser analisada depois sem atrapalhar a fila principal.
 
 ### 5. No Rota Vital, qual a diferença entre o hospital chamar a emissão de guia diretamente (síncrono) e passar por uma fila (assíncrono)? O que se ganha e o que se perde?
 
-_Responder com suas palavras._
+No modelo síncrono, o hospital chama o serviço de emissão e fica esperando a resposta, recebendo a guia na hora. Mas ele fica dependente desse serviço: se o emissor estiver lento, fora do ar ou sobrecarregado, o pedido do hospital falha ou demora.
+
+Com a fila, o hospital só publica o pedido e segue em frente; o emissor processa quando puder. Ganha-se:
+- o pedido não se perde se o emissor cair, porque fica guardado na fila;
+- picos de demanda são absorvidos pela fila em vez de derrubar o serviço;
+- dá para escalar colocando mais consumidores, como vimos com dois;
+- o hospital e o emissor ficam desacoplados.
+
+Perde-se:
+- a resposta deixa de ser imediata, então o hospital precisa de outra forma de saber que a guia saiu (notificação ou consulta de status);
+- é preciso tratar mensagens duplicadas (idempotência) e a falta de ordem garantida;
+- tem uma peça a mais para operar e monitorar (a fila e a DLQ).
+
+Em um caso urgente, em que o hospital precisa da confirmação na hora, o síncrono pode fazer mais sentido; para emissão de guias em volume, a fila é mais robusta.
 
 ## Evidências
 
